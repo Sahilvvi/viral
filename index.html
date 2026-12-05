@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=home-reliability-1" />
   <link rel="stylesheet" href="css/pages.css" />
   <script type="importmap">
     { "imports": {
@@ -50,14 +50,7 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RNSBTWND2"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-4RNSBTWND2");</script>
 </head>
-<body>
-  <!-- intro loader -->
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-mark"><span class="vx" aria-hidden="true"></span><span>ViralX</span></div>
-    <div class="loader-count"><span id="loaderNum">0</span>%</div>
-    <div class="loader-bar"><i id="loaderBar"></i></div>
-  </div>
-
+<body class="home">
   <!-- background layers -->
   <div class="nebula" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
   <canvas id="stage" aria-hidden="true"></canvas>
@@ -110,10 +103,13 @@
         </h1>
         <p class="hero-sub reveal-up">From one brief to a cinematic launch film, scroll-stopping reels, 3D product renders and ad cuts — <b>built for the 72 hours that decide your launch.</b></p>
         <div class="cta-row reveal-up">
-          <a class="btn btn-primary magnetic" href="#contact">Start your launch</a>
+          <a class="btn btn-primary magnetic" href="/contact/">Start your launch</a>
           <a class="btn btn-ghost magnetic" href="#work"><span class="play-dot"></span> Watch the showreel</a>
         </div>
       </div>
+      <figure class="hero-static" aria-hidden="true">
+        <img src="assets/frames/f_3.9.jpg" alt="" decoding="async" />
+      </figure>
       <div class="hero-chip glass" id="heroChip"><span class="live"></span> Now launching: <b id="heroProduct">Smartphone</b></div>
       <a class="scroll-hint" href="#engine"><span>Scroll to launch</span><i></i></a>
     </section>
@@ -523,37 +519,10 @@
       <div class="beams" aria-hidden="true"><i class="bm l"></i><i class="bm r"></i></div>
       <p class="eyebrow center">Let's create together</p>
       <h2 class="final-title" id="finalTitle"><span>Ready</span> <span>to</span> <span>light</span> <span>up</span> <em class="serif grad-text">the screen?</em></h2>
-      <p class="final-sub">Book a free 30-minute discovery call. Bring the product — we'll bring the launch plan.</p>
-      <form class="contact glass" id="contactForm" autocomplete="on">
-        <div class="cf-step">
-          <span class="cf-label">What are you launching?</span>
-          <div class="chips" id="cfCat" role="radiogroup">
-            <button type="button" class="chip on" data-cat="phone">Gadget</button>
-            <button type="button" class="chip" data-cat="bottle">Beauty</button>
-            <button type="button" class="chip" data-cat="buds">Audio</button>
-            <button type="button" class="chip" data-cat="can">Beverage</button>
-            <button type="button" class="chip">App / SaaS</button>
-            <button type="button" class="chip">Something else</button>
-          </div>
-        </div>
-        <div class="cf-step">
-          <span class="cf-label">Where will it launch?</span>
-          <div class="chips multi" id="cfPlat">
-            <button type="button" class="chip on">Instagram</button><button type="button" class="chip">YouTube</button><button type="button" class="chip">TikTok</button><button type="button" class="chip">LinkedIn</button><button type="button" class="chip">Ads</button><button type="button" class="chip">Website</button>
-          </div>
-        </div>
-        <div class="row">
-          <label>Name<input name="name" autocomplete="name" required /></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required /></label>
-          <label>Launch date<input name="date" type="date" /></label>
-        </div>
-        <button class="btn btn-primary btn-lg launch-btn magnetic" type="submit"><span class="lb-txt">Launch my project</span><span class="rocket">🚀</span></button>
-        <div class="cf-done" id="cfDone" hidden>
-          <div class="cf-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" /></svg><b class="mono" id="cfNum">03</b></div>
-          <h3>You're on the launch list.</h3>
-          <p class="muted">Thanks — we'll be in touch to book your discovery call.</p>
-        </div>
-      </form>
+      <p class="final-sub">Tell us what you’re launching and when. We’ll use your brief to plan the discovery call.</p>
+      <div class="contact glass home-contact-panel">
+        <a class="btn btn-primary btn-lg" href="/contact/">Send your launch brief</a>
+      </div>
     </section>
     <section class="cta-band" aria-labelledby="saas-demo-link-title">
       <h2 id="saas-demo-link-title">Launching a software product?</h2>
@@ -591,10 +560,19 @@
   </footer>
   <!-- /@footer -->
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module">
+    function enhanceCinema() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger || !window.Lenis) return;
+      import('./js/main.js?v=home-reliability-1').catch(() => {
+        document.body.classList.remove('cinema-ready');
+      });
+    }
+    if (document.readyState === 'complete') enhanceCinema();
+    else document.addEventListener('DOMContentLoaded', enhanceCinema, { once: true });
+  </script>
   <script type="module" src="js/page.js"></script>
 </body>
 </html>
