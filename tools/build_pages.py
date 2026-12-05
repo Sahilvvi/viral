@@ -12,6 +12,7 @@ Fragment front matter (an HTML comment on the first lines):
     nav: pricing            (which header link is active; optional)
     scripts: /js/pricing.js (extra module scripts, comma separated; optional)
     image: /assets/...      (share image; optional)
+    lastmod: YYYY-MM-DD    (last significant content revision; optional)
     -->
 
 Run:  python tools/build_pages.py
@@ -21,11 +22,13 @@ import json
 import os
 import re
 from datetime import date
+from xml.etree import ElementTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "pages")
 SITE = json.load(open(os.path.join(ROOT, "tools", "site.json"), encoding="utf-8"))
 DOMAIN = SITE["domain"]
+SITEMAP_EXCLUDED = {"/built-with-claude/", "/dashboard/", "/login/", "/signup/", "/reset-password/"}
 
 NAV = [
     ("launchos", "LaunchOS", "/#engine"),
@@ -136,6 +139,9 @@ HEAD = """<!doctype html>
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/pages.css" />
   <script>document.documentElement.classList.remove('no-js')</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RNSBTWND2"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-4RNSBTWND2");</script>
 {extra_head}</head>
 <body class="page{body_class}">
   <div class="nebula" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
@@ -175,7 +181,7 @@ def subst(text):
 
 
 def build():
-    routes = []
+    routes = {"/": "2026-12-05"}
     for dirpath, _, files in os.walk(SRC):
         for f in sorted(files):
             if not f.endswith(".html"):
@@ -211,8 +217,8 @@ def build():
                 page = page.replace('<meta name="theme-color"', '<meta name="robots" content="noindex" />\n  <meta name="theme-color"', 1)
             os.makedirs(os.path.dirname(out), exist_ok=True)
             open(out, "w", encoding="utf-8", newline="\n").write(page)
-            if route and not meta.get("noindex"):
-                routes.append(route)
+            if route and route not in SITEMAP_EXCLUDED and not meta.get("noindex"):
+                routes[route] = meta.get("lastmod")
             print("built", out.replace(ROOT, "").replace("\\", "/"))
     stamp_home()
     write_sitemap(routes)
@@ -229,14 +235,27 @@ def stamp_home():
 
 
 def write_sitemap(routes):
-    today = date.today().isoformat()
-    urls = ["/"] + sorted(routes)
-    body = "\n".join(f"  <url><loc>{DOMAIN}{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
+    sitemap = os.path.join(ROOT, "sitemap.xml")
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    previous = {}
+    if os.path.exists(sitemap):
+        for entry in ElementTree.parse(sitemap).getroot():
+            previous[entry.findtext(ns + "loc")] = entry.findtext(ns + "lastmod")
+    urls = sorted(routes)
+    entries = []
+    for route in urls:
+        url = DOMAIN + route
+        lastmod = routes[route] or previous.get(url)
+        if lastmod:
+            lastmod = date.fromisoformat(lastmod).isoformat()
+        stamp = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
+        entries.append(f"  <url><loc>{html.escape(url)}</loc>{stamp}</url>")
+    body = "\n".join(entries)
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n'
     )
     open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write(
-        f"User-agent: *\nAllow: /\nDisallow: /dashboard/\n\nSitemap: {DOMAIN}/sitemap.xml\n"
+        f"User-agent: *\nAllow: /\nDisallow: /dashboard/\nDisallow: /login/\nDisallow: /signup/\nDisallow: /reset-password/\n\nSitemap: {DOMAIN}/sitemap.xml\n"
     )
     print(f"sitemap: {len(urls)} urls")
 
