@@ -80,7 +80,7 @@
         </div>
 
         <div class="panel rv" style="--d:1">
-          <form class="form" id="contactPageForm" novalidate>
+          <form class="form" id="contactPageForm" method="post" action="/api/contact" novalidate>
             <div class="field"><span>What are you launching?</span>
               <div class="chips pick" data-group="category">
                 <button type="button" class="chip on">Gadget</button><button type="button" class="chip">Beauty</button><button type="button" class="chip">Audio</button><button type="button" class="chip">Beverage</button><button type="button" class="chip">App / SaaS</button><button type="button" class="chip">Something else</button>
@@ -91,7 +91,7 @@
               </div></div>
             <div class="row2">
               <label class="field">Name<input name="name" autocomplete="name" required maxlength="200" /></label>
-              <label class="field">Email<input name="email" type="email" autocomplete="email" required /></label>
+              <label class="field">Email<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
             </div>
             <div class="row2">
               <label class="field">Company<input name="company" autocomplete="organization" maxlength="200" /></label>
@@ -99,10 +99,12 @@
             </div>
             <label class="field">Budget range
               <select name="budget"><option value="">Not sure yet</option><option>Under ₹50,000</option><option>₹50,000 – ₹1,50,000</option><option>₹1,50,000 – ₹5,00,000</option><option>₹5,00,000+</option><option>International (USD)</option></select></label>
-            <label class="field">Tell us about the launch<textarea name="message" maxlength="5000" placeholder="The product, the audience, anything you've seen that you like…"></textarea></label>
-            <label class="check"><input type="checkbox" required /> <span>I agree to be contacted about this enquiry. See the <a href="/privacy/">Privacy Policy</a>.</span></label>
-            <button class="btn btn-primary btn-lg" type="submit">Send my brief</button>
+            <label class="field">Tell us about the launch<textarea name="message" maxlength="3000" placeholder="The product, the audience, anything you've seen that you like…"></textarea></label>
+            <label class="check"><input type="checkbox" name="consent" required /> <span>I agree to be contacted about this enquiry. See the <a href="/privacy/">Privacy Policy</a>.</span></label>
+            <div id="contactVerification" aria-label="Spam protection" hidden></div>
+            <button class="btn btn-primary btn-lg" type="submit" disabled>Send my brief</button>
             <div class="form-msg" id="contactMsg" role="status"></div>
+            <noscript><p>To use this form, enable JavaScript or <a class="link" href="mailto:hello@viralx.in">email ViralX</a>.</p></noscript>
           </form>
         </div>
       </div>
@@ -144,5 +146,6 @@
     </div>
   </footer>
   <script type="module" src="/js/page.js"></script>
+  <script type="module" src="/js/contact.js"></script>
 </body>
 </html>

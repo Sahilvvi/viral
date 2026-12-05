@@ -1,6 +1,6 @@
 // Shared behaviour for every page (homepage included): mobile menu, header auth state,
-// newsletter, scroll reveals, filter chips and the contact form.
-import { configured, currentUser, saveLead, subscribe } from './supabase.js';
+// newsletter, scroll reveals and filter chips.
+import { configured, currentUser, subscribe } from './supabase.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81,51 +81,3 @@ $$('[data-newsletter]').forEach((form) => {
     } finally { btn.disabled = false; }
   });
 });
-
-// ---------------- contact page form
-const cform = $('#contactPageForm');
-if (cform) {
-  const out = $('#contactMsg');
-  const btn = cform.querySelector('[type=submit]');
-  if (!configured) {
-    btn.textContent = 'Open email draft';
-    out.textContent = 'This form opens a draft in your email app. You still need to send it.';
-  }
-  const fromSaasDemo = new URLSearchParams(location.search).get('source') === 'saas-demo';
-  if (fromSaasDemo) {
-    const categories = $$('[data-group="category"] .chip', cform);
-    categories.forEach((chip) => chip.classList.toggle('on', chip.textContent.trim() === 'App / SaaS'));
-    $$('[data-group="platforms"] .chip', cform).forEach((chip) => chip.classList.remove('on'));
-  }
-
-  $$('.chips.pick', cform).forEach((g) => g.addEventListener('click', (e) => {
-    const c = e.target.closest('.chip'); if (!c) return;
-    if (g.dataset.multi) c.classList.toggle('on');
-    else $$('.chip', g).forEach((o) => o.classList.toggle('on', o === c));
-  }));
-  cform.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!cform.reportValidity()) return;
-    const fd = new FormData(cform);
-    const lead = {
-      name: fd.get('name'), email: fd.get('email'), company: fd.get('company') || null,
-      category: $('[data-group="category"] .chip.on', cform)?.textContent || null,
-      platforms: $$('[data-group="platforms"] .chip.on', cform).map((c) => c.textContent),
-      budget: fd.get('budget') || null, launch_date: fd.get('launch_date') || null,
-      message: fd.get('message') || null, source: fromSaasDemo ? 'saas-demo' : 'contact-page',
-    };
-    btn.disabled = true;
-    try {
-      const how = await saveLead(lead);
-      if (how === 'saved') {
-        cform.reset();
-        msg(out, "Thanks — we've got your brief. Expect a reply within one working day.", true);
-      } else if (how === 'mailto') {
-        out.className = 'form-msg';
-        out.textContent = 'Send the draft from your email app to finish. If it did not open, use the email address on this page.';
-      }
-    } catch (err) {
-      msg(out, 'Could not send: ' + (err.message || 'unknown error') + '. You can also email us directly.', false);
-    } finally { btn.disabled = false; }
-  });
-}
