@@ -33,7 +33,9 @@ function verification() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload = () => window.turnstile?.ready ? window.turnstile.ready(resolve) : reject();
+    // This script is inserted dynamically; render only after it has loaded.
+    script.onload = () => typeof window.turnstile?.render === 'function'
+      ? resolve() : reject(new Error('Turnstile renderer did not load'));
     script.onerror = reject;
     document.head.append(script);
   });
