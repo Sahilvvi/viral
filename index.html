@@ -588,6 +588,7 @@
         <label>Name <input name="name" autocomplete="name" required maxlength="200"></label>
         <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
       </div>
+      <label>Phone number <span>(optional)</span> <input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="Include country code"></label>
       <label>Project brief <textarea name="message" rows="3" required maxlength="3000" placeholder="What are you launching, and when?"></textarea></label>
       <label class="vx-contact-prompt-consent"><input type="checkbox" name="consent" required> <span>ViralX can contact me about this brief. <a href="/privacy/">Privacy policy</a></span></label>
       <div id="contactVerification" aria-label="Spam protection" hidden></div>
@@ -598,6 +599,6 @@
       <div class="form-msg" id="contactMsg" role="status"></div>
     </form>
   </aside>
-  <script defer src="/js/contact-prompt.js?v=form-1"></script>
+  <script defer src="/js/contact-prompt.js?v=form-2"></script>
 </body>
 </html>

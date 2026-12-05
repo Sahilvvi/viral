@@ -21,7 +21,7 @@
       return;
     }
     prompt.hidden = false;
-    import('/js/contact.js?v=popup-1').catch(() => {
+    import('/js/contact.js?v=popup-2').catch(() => {
       const status = prompt.querySelector('[role="status"]');
       status.textContent = 'The quick form could not load. Please use the full contact page.';
     });

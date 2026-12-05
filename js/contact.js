@@ -76,12 +76,18 @@ form.addEventListener('submit', async (event) => {
   const data = new FormData(form);
   const lead = {
     name: String(data.get('name') || '').trim(), email: String(data.get('email') || '').trim(),
+    phone: String(data.get('phone') || '').trim(),
     company: String(data.get('company') || '').trim(), message: String(data.get('message') || '').trim(),
     launchDate: String(data.get('launch_date') || ''), budget: String(data.get('budget') || ''),
     category: selection('category')[0] || '', platforms: selection('platforms'),
     source: fromPopup ? 'home-popup' : fromSaas ? 'saas-demo' : 'contact-page',
   };
   if (!lead.name) return notice('Please enter your name.', 'err');
+  if (lead.phone && (!/^\+?[0-9(). -]+$/.test(lead.phone) || !/^\d{7,15}$/.test(lead.phone.replace(/\D/g, '')))) {
+    notice('Enter a valid phone number or leave it blank.', 'err');
+    form.elements.phone?.focus();
+    return;
+  }
   if (mode === 'draft') {
     const text = Object.entries(lead).filter(([, value]) => value.length)
       .map(([key, value]) => key + ': ' + (Array.isArray(value) ? value.join(', ') : value)).join('\n');

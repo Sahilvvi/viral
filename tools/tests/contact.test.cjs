@@ -84,6 +84,23 @@ test('contact handler', async (t) => {
       assert.match(payload.text, /Form source: home-popup/);
       assert.deepEqual(payload.to, ['owner@example.test']);
     });
+    await t.test('includes optional local and international numbers only in inquiry email text', async () => {
+      const calls = mocked(validCheck(), response({ id: 'mock-popup-phone' }));
+      for (const phone of ['+44 (0)20 7946 0958', '98765 43210', '']) {
+        const r = await call(req({ ...fixture, source: 'home-popup', phone }));
+        assert.deepEqual(r.body, { ok: true });
+        const payload = JSON.parse(calls.at(-1).args.body);
+        const phoneLine = payload.text.split('\n').find(line => line.startsWith('Phone: '));
+        assert.equal(phoneLine, phone ? 'Phone: ' + phone : undefined);
+      }
+    });
+    await t.test('rejects invalid, oversized and multiline phone input before sending', async () => {
+      const calls = mocked(validCheck(), response({ id: 'unused' }));
+      for (const phone of ['123', 'A1234567', '+1 202-555-0100\nPhone: 5551234', '1'.repeat(33), 2025550100]) {
+        assert.equal((await call(req({ ...fixture, phone }))).code, 400);
+      }
+      assert.equal(calls.length, 0);
+    });
     await t.test('provider refusal never reports success', async () => {
       mocked(validCheck(), response({ detail: 'provider internal error' }, false));
       const r = await call(req());

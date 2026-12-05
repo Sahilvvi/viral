@@ -30,6 +30,8 @@ function parseLead(raw) {
   const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!data || typeof data !== 'object' || Array.isArray(data) || Buffer.byteLength(JSON.stringify(data)) > 16000) return null;
   const name = short(data.name, 200), email = short(data.email, 254);
+  const phone = short(data.phone ?? '', 32);
+  if (phone === null || (phone && (!/^\+?[0-9(). -]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))))) return null;
   const company = short(data.company ?? '', 200), message = short(data.message ?? '', 3000);
   const launchDate = short(data.launchDate ?? '', 10);
   const category = data.category == null ? '' : data.category;
@@ -42,7 +44,7 @@ function parseLead(raw) {
       (budget && !allowed.budget.includes(budget)) || !Array.isArray(platforms) ||
       platforms.length > allowed.platforms.length || !platforms.every((p) => allowed.platforms.includes(p)) ||
       launchDate === null || (launchDate && !/^\d{4}-\d{2}-\d{2}$/.test(launchDate))) return null;
-  return { name, email, company, message, launchDate, category, budget, platforms: [...new Set(platforms)], token, source };
+  return { name, email, phone, company, message, launchDate, category, budget, platforms: [...new Set(platforms)], token, source };
 }
 module.exports = async function contact(req, res) {
   const settings = config();
@@ -76,6 +78,7 @@ module.exports = async function contact(req, res) {
     const { token, ...brief } = lead;
     const text = [
       'New ViralX website inquiry', '', 'Name: ' + brief.name, 'Email: ' + brief.email,
+      ...(brief.phone ? ['Phone: ' + brief.phone] : []),
       'Company: ' + (brief.company || '—'), 'Category: ' + (brief.category || '—'),
       'Channels: ' + (brief.platforms.join(', ') || '—'), 'Budget: ' + (brief.budget || '—'),
       'Launch date: ' + (brief.launchDate || '—'), 'Form source: ' + brief.source, '',
