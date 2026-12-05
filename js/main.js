@@ -1,44 +1,13 @@
 import * as THREE from 'three';
 import { createScene, CARD_COUNT, CATS } from './scene.js';
-import { initSections } from './sections.js';
+import { initSections } from './sections.js?v=home-reliability-1';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = matchMedia('(max-width: 768px)').matches;
 gsap.registerPlugin(ScrollTrigger);
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-if (!location.hash) window.scrollTo(0, 0);
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 const range = (a, b, x) => clamp01((x - a) / (b - a));
-
-// ---------------------------------------------------------------- smooth scroll
-const lenis = new Lenis({ lerp: reduceMotion ? 0.14 : 0.085, wheelMultiplier: 0.95 });
-lenis.on('scroll', ScrollTrigger.update);
-gsap.ticker.add((t) => lenis.raf(t * 1000));
-gsap.ticker.lagSmoothing(0);
-window.__lenis = lenis;
-document.querySelectorAll('a[href^="#"]').forEach((a) => {
-  a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if (id.length < 2) return;
-    const el = document.querySelector(id);
-    if (!el) return;
-    e.preventDefault();
-    lenis.scrollTo(el, { offset: id === '#launch' || id === '#tunnel' ? 0 : -20, duration: 1.6 });
-  });
-});
-{
-  const nav = document.getElementById('nav');
-  let last = 0;
-  ScrollTrigger.create({
-    onUpdate: (self) => {
-      const y = self.scroll();
-      nav.classList.toggle('hide', y > 500 && y > last);
-      nav.classList.toggle('solid', y > 60);
-      last = y;
-    },
-  });
-}
 
 // ---------------------------------------------------------------- renderer
 const canvas = document.getElementById('stage');
@@ -48,6 +17,25 @@ renderer.setClearColor(0x000000, 0);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 const R = createScene(renderer);
+
+// ---------------------------------------------------------------- smooth scroll
+const lenis = new Lenis({ lerp: reduceMotion ? 0.14 : 0.085, wheelMultiplier: 0.95 });
+lenis.on('scroll', ScrollTrigger.update);
+const tickLenis = (t) => lenis.raf(t * 1000);
+gsap.ticker.add(tickLenis);
+gsap.ticker.lagSmoothing(0);
+window.__lenis = lenis;
+document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    if (!document.body.classList.contains('cinema-ready')) return;
+    const id = a.getAttribute('href');
+    if (id.length < 2) return;
+    const el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    lenis.scrollTo(el, { offset: id === '#launch' || id === '#tunnel' ? 0 : -20, duration: 1.6 });
+  });
+});
 const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
 let vw = canvas.clientWidth, vh = canvas.clientHeight;
 function resize() { vw = canvas.clientWidth; vh = canvas.clientHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); }
@@ -163,12 +151,12 @@ const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), l1 = new THREE.Vector3
 const lerpArr = (a, b, f, out) => out.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
 const prevHolder = new THREE.Vector3();
 let missionDim = 0;
-const introZoom = { v: 1 };
 let sSmooth = 0;
 let last = performance.now();
 const clock0 = performance.now();
 
 function frame(now) {
+  if (!document.body.classList.contains('cinema-ready')) return;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   const t = (now - clock0) / 1000;
   const wide = vw > 960;
@@ -191,7 +179,6 @@ function frame(now) {
   const c1 = cameraPose(k, wide), c2 = cameraPose(k2, wide);
   lerpArr(c1.p, c2.p, f, cam.position);
   lerpArr(c1.l, c2.l, f, l1);
-  cam.position.z += introZoom.v * 14;
   cam.position.x += mouse.sx * .5; cam.position.y -= mouse.sy * .35;
   cam.lookAt(l1);
   cam.fov = 35; cam.updateProjectionMatrix();
@@ -244,7 +231,12 @@ function frame(now) {
     }
   }
   R.stars.rotation.y = t * .01;
-  renderer.render(R.scene, cam);
+  try {
+    renderer.render(R.scene, cam);
+  } catch {
+    restoreStatic();
+    return;
+  }
   requestAnimationFrame(frame);
 }
 
@@ -288,22 +280,6 @@ function splitWords(el) {
   };
   walk(el);
   return el.querySelectorAll('.w > span');
-}
-
-// ---------------------------------------------------------------- intro
-const loader = document.getElementById('loader');
-document.body.classList.add('loading');
-function intro() {
-  const num = document.getElementById('loaderNum'), bar = document.getElementById('loaderBar');
-  const o = { v: 0 };
-  const tl = gsap.timeline();
-  tl.to(o, { v: 100, duration: reduceMotion ? .4 : 1.3, ease: 'power2.inOut', onUpdate: () => { num.textContent = Math.round(o.v); bar.style.width = o.v + '%'; } })
-    .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: .9, ease: 'power4.inOut' })
-    .add(() => { loader.remove(); document.body.classList.remove('loading'); }, '-=.1')
-    .from('.hero-title .line > span', { yPercent: 110, duration: 1.1, stagger: .1, ease: 'power4.out' }, '-=.55')
-    .from('.hero .reveal-up', { y: 30, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out' }, '-=1.2')
-    .from('.nav, .hero-chip, .scroll-hint', { opacity: 0, y: -10, duration: .8, stagger: .06 }, '-=.8')
-    .to(introZoom, { v: 0, duration: 2.2, ease: 'power3.out' }, 1.1);
 }
 
 // ---------------------------------------------------------------- scroll choreography
@@ -432,12 +408,50 @@ function micro() {
 }
 
 // ---------------------------------------------------------------- boot
-document.fonts.ready.then(() => {
-  scrollFX();
-  initSections({ setCat });
-  micro();
-  ScrollTrigger.refresh();
-  computeAnchors();
-  requestAnimationFrame(frame);
-  intro();
-});
+const nav = document.getElementById('nav');
+const motion = gsap.context(() => {});
+const restoreStatic = () => {
+  document.body.classList.remove('cinema-ready');
+  try {
+    motion.revert();
+  } finally {
+    gsap.ticker.remove(tickLenis);
+    lenis.destroy();
+    nav.classList.remove('hide', 'solid');
+  }
+};
+
+let contextLost = false;
+canvas.addEventListener('webglcontextlost', () => {
+  contextLost = true;
+  restoreStatic();
+}, { once: true });
+
+await document.fonts.ready;
+if (!contextLost && !renderer.getContext().isContextLost()) {
+  try {
+    document.body.classList.add('cinema-ready');
+    motion.add(() => {
+      let lastScroll = 0;
+      ScrollTrigger.create({
+        onUpdate: (self) => {
+          const y = self.scroll();
+          nav.classList.toggle('hide', y > 500 && y > lastScroll);
+          nav.classList.toggle('solid', y > 60);
+          lastScroll = y;
+        },
+      });
+      scrollFX();
+      initSections();
+      micro();
+      ScrollTrigger.refresh();
+      computeAnchors();
+    });
+    requestAnimationFrame(frame);
+  } catch (error) {
+    restoreStatic();
+    throw error;
+  }
+} else if (!contextLost) {
+  restoreStatic();
+}

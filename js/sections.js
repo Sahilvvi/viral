@@ -1,6 +1,5 @@
-import { saveLead } from './supabase.js';
 // Lower-page choreography: work stack, services coverflow, live review room, process stage,
-// platform marquees, vision cards and the launch form. Called once from main.js after fonts load.
+// platform marquees, vision cards and the launch CTA. Called once from main.js after fonts load.
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const range = (a, b, x) => clamp01((x - a) / (b - a));
 const prand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // deterministic 0..1
@@ -382,44 +381,14 @@ function spotlights() {
 }
 
 // ---------------------------------------------------------------- FINAL CTA
-function finalFX(setCat) {
+function finalFX() {
   const words = gsap.utils.toArray('#finalTitle > span, #finalTitle > em');
   gsap.set('#finalTitle > em', { opacity: .15 });
   gsap.to(words, { opacity: 1, stagger: .2, ease: 'none', scrollTrigger: { trigger: '#finalTitle', start: 'top 85%', end: 'top 35%', scrub: true } });
   gsap.from('.final-sub, .contact', { y: 50, opacity: 0, stagger: .12, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#contact', start: 'top 55%' } });
-  gsap.from('.contact .chip', { scale: .6, opacity: 0, duration: .5, stagger: .03, ease: 'back.out(2)', scrollTrigger: { trigger: '.contact', start: 'top 75%' } });
-
-  document.querySelectorAll('#cfCat .chip').forEach((c) => c.addEventListener('click', () => {
-    document.querySelectorAll('#cfCat .chip').forEach((o) => o.classList.toggle('on', o === c));
-    if (c.dataset.cat) setCat(c.dataset.cat, true);
-  }));
-  document.querySelectorAll('#cfPlat .chip').forEach((c) => c.addEventListener('click', () => c.classList.toggle('on')));
-
-  const form = document.getElementById('contactForm');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-    const fd = new FormData(form);
-    const lead = {
-      name: fd.get('name'), email: fd.get('email'), launch_date: fd.get('date') || null,
-      category: document.querySelector('#cfCat .chip.on')?.textContent || null,
-      platforms: [...document.querySelectorAll('#cfPlat .chip.on')].map((c) => c.textContent),
-      source: 'home-launch-form',
-    };
-    saveLead(lead, { mailtoFallback: false }).catch((err) => console.warn('lead not saved', err));
-    const done = document.getElementById('cfDone'), num = document.getElementById('cfNum');
-    gsap.timeline()
-      .to('.launch-btn .rocket', { x: 260, y: -220, rotation: -20, opacity: 0, duration: .7, ease: 'power3.in' })
-      .add(() => { done.hidden = false; })
-      .fromTo(done, { opacity: 0 }, { opacity: 1, duration: .4 })
-      .fromTo('.cf-ring circle', { strokeDashoffset: 326.7 }, { strokeDashoffset: 0, duration: 1.8, ease: 'none' }, '<')
-      .to({ v: 3 }, { v: 0, duration: 1.8, ease: 'none', onUpdate() { num.textContent = String(Math.ceil(this.targets()[0].v)).padStart(2, '0'); } }, '<')
-      .add(() => { num.textContent = 'GO'; })
-      .from('.cf-done h3, .cf-done p', { y: 20, opacity: 0, stagger: .1, duration: .5 });
-  });
 }
 
-export function initSections({ setCat }) {
+export function initSections() {
   workFX();
   servicesFX();
   editorFX();
@@ -427,5 +396,5 @@ export function initSections({ setCat }) {
   platformsFX();
   visionFX();
   spotlights();
-  finalFX(setCat);
+  finalFX();
 }

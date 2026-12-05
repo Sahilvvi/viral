@@ -1,6 +1,6 @@
 // Shared behaviour for every page (homepage included): mobile menu, header auth state,
-// newsletter, scroll reveals, filter chips and the contact form.
-import { configured, currentUser, saveLead, subscribe } from './supabase.js';
+// newsletter, scroll reveals and filter chips.
+import { configured, currentUser, subscribe } from './supabase.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81,34 +81,3 @@ $$('[data-newsletter]').forEach((form) => {
     } finally { btn.disabled = false; }
   });
 });
-
-// ---------------- contact page form
-const cform = $('#contactPageForm');
-if (cform) {
-  const out = $('#contactMsg');
-  $$('.chips.pick', cform).forEach((g) => g.addEventListener('click', (e) => {
-    const c = e.target.closest('.chip'); if (!c) return;
-    if (g.dataset.multi) c.classList.toggle('on');
-    else $$('.chip', g).forEach((o) => o.classList.toggle('on', o === c));
-  }));
-  cform.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!cform.reportValidity()) return;
-    const fd = new FormData(cform);
-    const lead = {
-      name: fd.get('name'), email: fd.get('email'), company: fd.get('company') || null,
-      category: $('[data-group="category"] .chip.on', cform)?.textContent || null,
-      platforms: $$('[data-group="platforms"] .chip.on', cform).map((c) => c.textContent),
-      budget: fd.get('budget') || null, launch_date: fd.get('launch_date') || null,
-      message: fd.get('message') || null, source: 'contact-page',
-    };
-    const btn = cform.querySelector('[type=submit]');
-    btn.disabled = true;
-    try {
-      const how = await saveLead(lead);
-      if (how === 'saved') { cform.reset(); msg(out, "Thanks — we've got your brief. Expect a reply within one working day.", true); }
-    } catch (err) {
-      msg(out, 'Could not send: ' + (err.message || 'unknown error') + '. You can also email us directly.', false);
-    } finally { btn.disabled = false; }
-  });
-}
