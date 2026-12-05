@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=home-reliability-2" />
   <link rel="stylesheet" href="css/pages.css" />
-  <link rel="stylesheet" href="/css/contact-prompt.css?v=form-1" />
+  <link rel="stylesheet" href="/css/contact-prompt.css?v=compact-1" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -525,6 +525,11 @@
         <a class="btn btn-primary btn-lg" href="/contact/">Send your launch brief</a>
       </div>
     </section>
+    <section class="cta-band" aria-labelledby="saas-demo-link-title">
+      <h2 id="saas-demo-link-title">Launching a software product?</h2>
+      <p>Show the screens, the workflow and the result in one short video.</p>
+      <div class="actions"><a class="btn btn-primary" href="/saas-product-demo-video/">Explore SaaS product demo videos</a></div>
+    </section>
   </main>
 
   <!-- @footer -->
@@ -570,10 +575,14 @@
     else document.addEventListener('DOMContentLoaded', enhanceCinema, { once: true });
   </script>
   <script type="module" src="js/page.js"></script>
+  <div class="vx-contact-launcher" id="vx-contact-launcher" role="group" aria-label="Quick contact" hidden>
+    <button type="button" data-contact-prompt-open aria-controls="vx-contact-prompt" aria-expanded="false">Contact us</button>
+    <button type="button" data-contact-launcher-close aria-label="Dismiss quick contact"><span aria-hidden="true">×</span></button>
+  </div>
   <aside class="vx-contact-prompt" id="vx-contact-prompt" aria-labelledby="vx-contact-prompt-title" hidden>
     <header class="vx-contact-prompt-header">
       <div>
-        <h2 id="vx-contact-prompt-title">Tell us about your launch</h2>
+        <h2 id="vx-contact-prompt-title" tabindex="-1">Tell us about your launch</h2>
         <p>Share a few details and we’ll get back to you.</p>
       </div>
       <button type="button" class="vx-contact-prompt-close" data-contact-prompt-close aria-label="Close contact form"><span aria-hidden="true">×</span></button>
@@ -594,6 +603,6 @@
       <div class="form-msg" id="contactMsg" role="status"></div>
     </form>
   </aside>
-  <script defer src="/js/contact-prompt.js?v=arrival-1"></script>
+  <script defer src="/js/contact-prompt.js?v=compact-1"></script>
 </body>
 </html>

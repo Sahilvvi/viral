@@ -71,16 +71,15 @@
 
     <section class="wrap sec" style="padding-top:0">
       <div class="contact-grid">
-        <div class="info-list rv">
+        <div class="info-list">
           <a href="mailto:hello@viralx.in"><span class="ic">✉</span><span><small>Email</small>hello@viralx.in</span></a>
           <a href="mailto:support@viralx.in"><span class="ic">?</span><span><small>Support for existing clients</small>support@viralx.in</span></a>
-          <a href="tel:+91 98765 43210"><span class="ic">☎</span><span><small>Phone / WhatsApp</small>+91 98765 43210</span></a>
           <div><span class="ic">◉</span><span><small>Studio</small>ViralX Studio, Bengaluru, Karnataka, India</span></div>
           <div><span class="ic">◷</span><span><small>Hours</small>Mon–Sat, 10:00–19:00 IST</span></div>
         </div>
 
-        <div class="panel rv" style="--d:1">
-          <form class="form" id="contactPageForm" method="post" action="/api/contact" novalidate>
+        <div class="panel">
+          <form class="form" id="contactPageForm" tabindex="-1" aria-label="Project brief" style="scroll-margin-block-start:90px" method="post" action="/api/contact" novalidate>
             <div class="field"><span>What are you launching?</span>
               <div class="chips pick" data-group="category">
                 <button type="button" class="chip on">Gadget</button><button type="button" class="chip">Beauty</button><button type="button" class="chip">Audio</button><button type="button" class="chip">Beverage</button><button type="button" class="chip">App / SaaS</button><button type="button" class="chip">Something else</button>
@@ -99,7 +98,8 @@
             </div>
             <label class="field">Budget range
               <select name="budget"><option value="">Not sure yet</option><option>Under ₹50,000</option><option>₹50,000 – ₹1,50,000</option><option>₹1,50,000 – ₹5,00,000</option><option>₹5,00,000+</option><option>International (USD)</option></select></label>
-            <label class="field">Tell us about the launch<textarea name="message" maxlength="3000" placeholder="The product, the audience, anything you've seen that you like…"></textarea></label>
+            <label class="field">Tell us about the launch<textarea name="message" aria-describedby="saasBriefHint" maxlength="3000" placeholder="The product, the audience, anything you've seen that you like…"></textarea></label>
+            <p id="saasBriefHint" class="muted small" data-saas-brief hidden>No need to share credentials or customer data. A demo link or rough recording is enough.</p>
             <label class="check"><input type="checkbox" name="consent" required /> <span>I agree to be contacted about this enquiry. See the <a href="/privacy/">Privacy Policy</a>.</span></label>
             <div id="contactVerification" aria-label="Spam protection" hidden></div>
             <button class="btn btn-primary btn-lg" type="submit" disabled>Send my brief</button>
@@ -146,6 +146,6 @@
     </div>
   </footer>
   <script type="module" src="/js/page.js"></script>
-  <script type="module" src="/js/contact.js?v=2"></script>
+  <script type="module" src="/js/contact.js?v=saas-brief-1"></script>
 </body>
 </html>

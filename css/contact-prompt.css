@@ -43,3 +43,23 @@
 .vx-contact-prompt .form-msg { display: block; font-size: 13px; line-height: 1.35; margin: 0; padding: 7px 8px; }
 .vx-contact-prompt .form-msg:empty { display: none; }
 body.menu-open .vx-contact-prompt { visibility: hidden; }
+
+.vx-contact-launcher[hidden] { display: none !important; }
+.vx-contact-launcher {
+  position: fixed; inset-block-start: var(--vx-contact-launcher-top, 92px);
+  inset-inline-end: max(12px, env(safe-area-inset-right)); z-index: 35;
+  display: flex; background: #19111e; color: #fff6fb; border: 1px solid #79667c;
+  border-radius: 14px; box-shadow: 0 6px 22px #0007;
+}
+.vx-contact-launcher button {
+  min-block-size: 44px; border: 0; background: transparent; color: inherit; cursor: pointer;
+}
+.vx-contact-launcher [data-contact-prompt-open] { font: 650 14px/1 system-ui,sans-serif; padding-inline: 13px; }
+.vx-contact-launcher [data-contact-launcher-close] {
+  inline-size: 44px; font: 400 22px/1 system-ui,sans-serif; border-inline-start: 1px solid #65546a;
+}
+.vx-contact-launcher button:focus-visible { outline: 2px solid #ff9ca5; outline-offset: 2px; border-radius: 10px; }
+body.menu-open .vx-contact-launcher { visibility: hidden; }
+@media (max-width: 600px), (max-height: 620px) {
+  .vx-contact-prompt { max-block-size: min(490px, calc(100vh - 72px)); max-block-size: min(490px, calc(100dvh - 72px)); }
+}
