@@ -1,37 +1,73 @@
-// A homepage-only, non-modal contact prompt. The normal Contact links work without this script.
+// On narrow or short viewports, a small arrival control opens the in-place contact form.
 (() => {
   const prompt = document.getElementById('vx-contact-prompt');
-  if (!prompt) return;
-  const closeButton = prompt.querySelector('[data-contact-prompt-close]');
+  const launcher = document.getElementById('vx-contact-launcher');
+  if (!prompt || !launcher) return;
+  const openButton = launcher.querySelector('[data-contact-prompt-open]');
+  const heading = document.getElementById('vx-contact-prompt-title');
+  const small = matchMedia('(max-width: 600px), (max-height: 620px)');
   const sessionKey = 'viralx-contact-popup-seen-v2';
-  try {
-    if (sessionStorage.getItem(sessionKey)) return;
-  } catch {
-    // Private or restricted storage must never stop the rest of the page.
-  }
+  try { if (sessionStorage.getItem(sessionKey)) return; } catch { /* optional storage */ }
 
+  let shown = false, manuallyOpened = false, dismissed = false, loading = false;
   const markSeen = () => {
     try { sessionStorage.setItem(sessionKey, '1'); } catch { /* optional storage */ }
   };
-  const show = () => {
-    if (document.visibilityState !== 'visible') return;
-    prompt.hidden = false;
+  const setTop = () => {
+    if (!small.matches) return;
+    const nav = document.getElementById('nav');
+    if (nav) launcher.style.setProperty('--vx-contact-launcher-top', Math.max(8, Math.ceil(nav.getBoundingClientRect().bottom + 8)) + 'px');
+  };
+  const loadForm = () => {
+    if (loading) return;
+    loading = true;
     import('/js/contact.js?v=popup-2').catch(() => {
-      const status = prompt.querySelector('[role="status"]');
-      status.textContent = 'The quick form could not load. Please use the full contact page.';
+      prompt.querySelector('[role="status"]').textContent = 'The quick form could not load. Please use the full contact page.';
     });
+  };
+  const render = () => {
+    const open = shown && !dismissed && (!small.matches || manuallyOpened);
+    launcher.hidden = !shown || dismissed || !small.matches || open;
+    prompt.hidden = !open;
+    openButton.setAttribute('aria-expanded', String(open));
+    setTop();
+    if (open) loadForm();
+  };
+  const start = () => {
+    if (document.visibilityState !== 'visible') return;
+    shown = true;
+    render();
     markSeen();
-    document.removeEventListener('visibilitychange', show);
+    document.removeEventListener('visibilitychange', start);
   };
   const dismiss = () => {
-    const focusWasInside = prompt.contains(document.activeElement);
-    prompt.hidden = true;
-    if (focusWasInside) document.querySelector('[data-contact-prompt-return]')?.focus({ preventScroll: true });
+    const wasInside = prompt.contains(document.activeElement) || launcher.contains(document.activeElement);
+    dismissed = true;
+    render();
+    if (wasInside) document.querySelector('[data-contact-prompt-return]')?.focus({ preventScroll: true });
   };
-  closeButton.addEventListener('click', dismiss);
-  prompt.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') dismiss();
+  const closeForm = () => {
+    if (!small.matches) return dismiss();
+    manuallyOpened = false;
+    render();
+    openButton.focus({ preventScroll: true });
+  };
+  openButton.addEventListener('click', () => {
+    manuallyOpened = true;
+    render();
+    heading.focus({ preventScroll: true });
   });
-  document.addEventListener('visibilitychange', show);
-  show();
+  launcher.querySelector('[data-contact-launcher-close]').addEventListener('click', dismiss);
+  prompt.querySelector('[data-contact-prompt-close]').addEventListener('click', closeForm);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || document.body.classList.contains('menu-open')) return;
+    if (!prompt.hidden) closeForm();
+    else if (!launcher.hidden && launcher.contains(document.activeElement)) dismiss();
+  });
+  // Preserve a form that someone is already using when rotating or resizing.
+  prompt.addEventListener('input', () => { manuallyOpened = true; });
+  small.addEventListener('change', render);
+  window.addEventListener('resize', setTop, { passive: true });
+  document.addEventListener('visibilitychange', start);
+  start();
 })();
