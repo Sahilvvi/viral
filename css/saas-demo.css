@@ -28,3 +28,9 @@
 .demo-transcript p { margin: 9px 0 0; }
 .demo-compare :is(summary, video):focus-visible { outline: 2px solid #ff91b0; outline-offset: 3px; }
 @media (max-width: 680px) { .demo-compare-grid { grid-template-columns: minmax(0,1fr); } }
+
+.demo-portrait { margin-top: var(--demo-card-gap,18px); display: grid; grid-template-columns: minmax(0,1fr) minmax(140px,220px); align-items: center; gap: clamp(16px,4vw,36px); scroll-margin-block-start: 88px; }
+.demo-portrait figcaption { max-width: 34rem; padding: clamp(0px,2vw,16px); }
+.demo-portrait figcaption .link { display: inline-block; margin-top: 14px; }
+.demo-portrait video { aspect-ratio: 9 / 16; margin: 0 auto; max-width: 220px; }
+@media (max-width: 520px) { .demo-portrait { grid-template-columns: minmax(0,1fr); } }
