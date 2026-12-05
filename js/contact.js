@@ -1,8 +1,9 @@
-const form = document.getElementById('contactPageForm');
-const status = document.getElementById('contactMsg');
+const form = document.querySelector('form[data-viralx-contact], #contactPageForm');
+const status = form.querySelector('#contactMsg');
 const submit = form.querySelector('[type=submit]');
-const field = document.getElementById('contactVerification');
-const fromSaas = new URLSearchParams(location.search).get('source') === 'saas-demo';
+const field = form.querySelector('#contactVerification');
+const fromPopup = form.dataset.source === 'home-popup';
+const fromSaas = !fromPopup && new URLSearchParams(location.search).get('source') === 'saas-demo';
 const group = (key) => form.querySelectorAll('[data-group="' + key + '"] .chip');
 const selection = (key) => [...group(key)].filter((chip) => chip.classList.contains('on')).map((chip) => chip.textContent.trim());
 
@@ -52,6 +53,7 @@ async function configure() {
     widget = window.turnstile.render(field, {
       sitekey: settings.siteKey,
       action: 'contact',
+      size: fromPopup ? 'compact' : 'normal',
       'response-field': false,
       callback(value) { token = value; },
       'expired-callback'() { token = ''; },
@@ -77,7 +79,7 @@ form.addEventListener('submit', async (event) => {
     company: String(data.get('company') || '').trim(), message: String(data.get('message') || '').trim(),
     launchDate: String(data.get('launch_date') || ''), budget: String(data.get('budget') || ''),
     category: selection('category')[0] || '', platforms: selection('platforms'),
-    source: fromSaas ? 'saas-demo' : 'contact-page',
+    source: fromPopup ? 'home-popup' : fromSaas ? 'saas-demo' : 'contact-page',
   };
   if (!lead.name) return notice('Please enter your name.', 'err');
   if (mode === 'draft') {

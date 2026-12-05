@@ -36,9 +36,9 @@ function parseLead(raw) {
   const budget = data.budget == null ? '' : data.budget;
   const platforms = data.platforms ?? [];
   const token = short(data.token, 2048);
-  const source = data.source === 'saas-demo' ? 'saas-demo' : 'contact-page';
+  const source = ['saas-demo', 'home-popup'].includes(data.source) ? data.source : 'contact-page';
   if (!name || !email || !emailPattern.test(email) || /[\r\n]/.test(email) || company === null || message === null ||
-      !token || data.consent !== true || (category && !allowed.category.includes(category)) ||
+      (source === 'home-popup' && !message) || !token || data.consent !== true || (category && !allowed.category.includes(category)) ||
       (budget && !allowed.budget.includes(budget)) || !Array.isArray(platforms) ||
       platforms.length > allowed.platforms.length || !platforms.every((p) => allowed.platforms.includes(p)) ||
       launchDate === null || (launchDate && !/^\d{4}-\d{2}-\d{2}$/.test(launchDate))) return null;

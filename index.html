@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=home-reliability-2" />
   <link rel="stylesheet" href="css/pages.css" />
-  <link rel="stylesheet" href="/css/contact-prompt.css" />
+  <link rel="stylesheet" href="/css/contact-prompt.css?v=form-1" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -576,13 +576,28 @@
   </script>
   <script type="module" src="js/page.js"></script>
   <aside class="vx-contact-prompt" id="vx-contact-prompt" aria-labelledby="vx-contact-prompt-title" hidden>
-    <div>
-      <h2 id="vx-contact-prompt-title">Planning a product launch?</h2>
-      <p>Tell us what you’re making and when it needs to go live.</p>
-    </div>
-    <a href="/contact/#contactPageForm">Contact us <span aria-hidden="true">→</span></a>
-    <button type="button" data-contact-prompt-close aria-label="Dismiss contact prompt"><span aria-hidden="true">×</span></button>
+    <header class="vx-contact-prompt-header">
+      <div>
+        <h2 id="vx-contact-prompt-title">Tell us about your launch</h2>
+        <p>Share a few details and we’ll get back to you.</p>
+      </div>
+      <button type="button" class="vx-contact-prompt-close" data-contact-prompt-close aria-label="Close contact form"><span aria-hidden="true">×</span></button>
+    </header>
+    <form class="vx-contact-prompt-form" id="vx-popup-form" data-viralx-contact data-source="home-popup" method="post" action="/api/contact">
+      <div class="vx-contact-prompt-fields">
+        <label>Name <input name="name" autocomplete="name" required maxlength="200"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <label>Project brief <textarea name="message" rows="3" required maxlength="3000" placeholder="What are you launching, and when?"></textarea></label>
+      <label class="vx-contact-prompt-consent"><input type="checkbox" name="consent" required> <span>ViralX can contact me about this brief. <a href="/privacy/">Privacy policy</a></span></label>
+      <div id="contactVerification" aria-label="Spam protection" hidden></div>
+      <div class="vx-contact-prompt-actions">
+        <button class="btn btn-primary btn-sm" type="submit" disabled>Send my brief</button>
+        <a href="/contact/#contactPageForm">Full contact page</a>
+      </div>
+      <div class="form-msg" id="contactMsg" role="status"></div>
+    </form>
   </aside>
-  <script defer src="/js/contact-prompt.js"></script>
+  <script defer src="/js/contact-prompt.js?v=form-1"></script>
 </body>
 </html>

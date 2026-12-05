@@ -75,6 +75,15 @@ test('contact handler', async (t) => {
       assert.equal(payload.html, undefined);
       assert.match(calls[1].args.headers['Idempotency-Key'], /^viralx-contact\/[a-f0-9]{64}$/);
     });
+    await t.test('requires a popup brief and retains its source in the email', async () => {
+      const calls = mocked(validCheck(), response({ id: 'mock-popup-id' }));
+      assert.equal((await call(req({ ...fixture, source: 'home-popup', message: '  ' }))).code, 400);
+      assert.equal(calls.length, 0);
+      assert.equal((await call(req({ ...fixture, source: 'home-popup' }))).code, 200);
+      const payload = JSON.parse(calls[1].args.body);
+      assert.match(payload.text, /Form source: home-popup/);
+      assert.deepEqual(payload.to, ['owner@example.test']);
+    });
     await t.test('provider refusal never reports success', async () => {
       mocked(validCheck(), response({ detail: 'provider internal error' }, false));
       const r = await call(req());

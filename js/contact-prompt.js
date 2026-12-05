@@ -3,7 +3,7 @@
   const prompt = document.getElementById('vx-contact-prompt');
   if (!prompt) return;
   const closeButton = prompt.querySelector('[data-contact-prompt-close]');
-  const sessionKey = 'viralx-contact-prompt-seen-v1';
+  const sessionKey = 'viralx-contact-popup-seen-v2';
   try {
     if (sessionStorage.getItem(sessionKey)) return;
   } catch {
@@ -21,6 +21,10 @@
       return;
     }
     prompt.hidden = false;
+    import('/js/contact.js?v=popup-1').catch(() => {
+      const status = prompt.querySelector('[role="status"]');
+      status.textContent = 'The quick form could not load. Please use the full contact page.';
+    });
     markSeen();
     document.removeEventListener('visibilitychange', schedule);
   };
