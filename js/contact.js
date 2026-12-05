@@ -12,6 +12,9 @@ function notice(message, type = '') {
   status.textContent = message;
 }
 if (fromSaas) {
+  form.elements.message.placeholder = 'Share a product link or Loom, the workflow viewers should see, and your target launch date.';
+  const hint = form.querySelector('[data-saas-brief]');
+  if (hint) hint.hidden = false;
   group('category').forEach((chip) => chip.classList.toggle('on', chip.textContent.trim() === 'App / SaaS'));
   group('platforms').forEach((chip) => chip.classList.remove('on'));
 }

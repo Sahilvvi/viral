@@ -139,9 +139,6 @@ HEAD = """<!doctype html>
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/pages.css" />
   <script>document.documentElement.classList.remove('no-js')</script>
-  <script defer src="/_vercel/insights/script.js"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RNSBTWND2"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-4RNSBTWND2");</script>
 {extra_head}</head>
 <body class="page{body_class}">
   <div class="nebula" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
@@ -181,7 +178,7 @@ def subst(text):
 
 
 def build():
-    routes = {"/": "2026-12-05"}
+    routes = {"/": None}
     for dirpath, _, files in os.walk(SRC):
         for f in sorted(files):
             if not f.endswith(".html"):
@@ -255,7 +252,7 @@ def write_sitemap(routes):
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n'
     )
     open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write(
-        f"User-agent: *\nAllow: /\nDisallow: /dashboard/\nDisallow: /login/\nDisallow: /signup/\nDisallow: /reset-password/\n\nSitemap: {DOMAIN}/sitemap.xml\n"
+        f"User-agent: *\nAllow: /\nDisallow: /dashboard/\n\nSitemap: {DOMAIN}/sitemap.xml\n"
     )
     print(f"sitemap: {len(urls)} urls")
 

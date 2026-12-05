@@ -31,18 +31,3 @@ npx vercel deploy --prod --yes --scope sahilvvis-projects
 
 ## Temporary: "Built with Claude" page
 `tools/pages/built-with-claude.html` + the "Built with Claude" link in `footer()` of `tools/build_pages.py`. To remove: delete the page, delete that link, rerun the build, delete the `built-with-claude/` folder.
-
-## Contact form delivery on Vercel
-
-The contact page uses `/api/contact` to send a plain-text inquiry to one configured inbox. It never accepts a recipient from the visitor. Replies go to the visitor's validated email address. Without a complete configuration the form clearly offers an email draft instead; a draft is not a delivered inquiry.
-
-Configure these in the **viralx-rework** Vercel project, first for the review branch's Preview environment:
-
-- `CONTACT_TO_EMAIL`: the destination inbox.
-- `CONTACT_FROM_EMAIL`: a plain sender address on a domain verified by your Resend account. Use the provider's prescribed DNS records, not new nameservers.
-- `RESEND_API_KEY`: a sending-only Resend key, stored as a secret.
-- `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`: a Cloudflare Turnstile widget for the exact preview hostname. Store the secret server-side only.
-
-Deploy a fresh preview after updating variables. Submit a synthetic inquiry and confirm inbox receipt and the Reply-To header. Do not use test Turnstile keys or a sandbox sender in production. Before releasing, configure production equivalents for `viralx.in` and confirm receipt there. Where possible, restrict the email key to the verified sending domain.
-
-Run the isolated integration tests with `node --test tools/tests/contact.test.cjs`. They do not make network requests or send email.

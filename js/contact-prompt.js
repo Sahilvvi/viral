@@ -10,28 +10,19 @@
     // Private or restricted storage must never stop the rest of the page.
   }
 
-  let timer;
   const markSeen = () => {
     try { sessionStorage.setItem(sessionKey, '1'); } catch { /* optional storage */ }
   };
   const show = () => {
     if (document.visibilityState !== 'visible') return;
-    if (document.body.classList.contains('menu-open')) {
-      timer = window.setTimeout(show, 1500);
-      return;
-    }
     prompt.hidden = false;
     import('/js/contact.js?v=popup-2').catch(() => {
       const status = prompt.querySelector('[role="status"]');
       status.textContent = 'The quick form could not load. Please use the full contact page.';
     });
     markSeen();
-    document.removeEventListener('visibilitychange', schedule);
+    document.removeEventListener('visibilitychange', show);
   };
-  function schedule() {
-    window.clearTimeout(timer);
-    if (document.visibilityState === 'visible') timer = window.setTimeout(show, 8000);
-  }
   const dismiss = () => {
     const focusWasInside = prompt.contains(document.activeElement);
     prompt.hidden = true;
@@ -41,6 +32,6 @@
   prompt.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') dismiss();
   });
-  document.addEventListener('visibilitychange', schedule);
-  schedule();
+  document.addEventListener('visibilitychange', show);
+  show();
 })();
