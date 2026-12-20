@@ -26,6 +26,12 @@ const config = () => ({
 });
 const enabled = (c) => Boolean(c.apiKey && c.secret && c.siteKey && c.to && emailPattern.test(c.to) && c.from && emailPattern.test(c.from));
 const short = (v, max) => typeof v === 'string' && v.length <= max ? v.trim() : null;
+const validDate = (value) => {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 function parseLead(raw) {
   const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!data || typeof data !== 'object' || Array.isArray(data) || Buffer.byteLength(JSON.stringify(data)) > 16000) return null;
@@ -43,7 +49,7 @@ function parseLead(raw) {
       (source === 'home-popup' && !message) || !token || data.consent !== true || (category && !allowed.category.includes(category)) ||
       (budget && !allowed.budget.includes(budget)) || !Array.isArray(platforms) ||
       platforms.length > allowed.platforms.length || !platforms.every((p) => allowed.platforms.includes(p)) ||
-      launchDate === null || (launchDate && !/^\d{4}-\d{2}-\d{2}$/.test(launchDate))) return null;
+      launchDate === null || !validDate(launchDate)) return null;
   return { name, email, phone, company, message, launchDate, category, budget, platforms: [...new Set(platforms)], token, source };
 }
 module.exports = async function contact(req, res) {
