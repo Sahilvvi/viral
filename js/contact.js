@@ -33,6 +33,7 @@ form.querySelectorAll('.chips.pick').forEach((list) => {
 });
 
 let token = '', widget = null, sending = false, mode = 'loading';
+notice('Checking whether secure online submission is available…');
 function verification() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
